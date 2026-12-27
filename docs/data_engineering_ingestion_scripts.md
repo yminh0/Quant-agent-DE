@@ -5,7 +5,7 @@
 | 파일 | 목적 | 실행 주기/방식 |
 |---|---|---|
 | `scripts/ingest_dart_bok_history.py` | OpenDART 재무제표와 BOK ECOS 매크로 시계열을 기존 PostgreSQL feature 테이블에 스키마 스캔 후 적재 | 수동 1달 테스트, 10년 백필, Airflow 일일 실행. BOK `rate-fx` 12개 series, 월별 유가 3개 series(WTI/Dubai/Brent), DART CFS 재무제표 2016~2026 period_end 구간은 적재 완료. |
-| `DE/airflow/dags/quant_agent_data_engineering.py` | OHLCV, KIS 수정주가, TA, DQ, BOK, DART 일일 자동 수집 DAG | 기본 cron `0 4 * * *` |
+| `DE/airflow/dags/quant_agent_data_engineering.py` | OHLCV, KIS 수정주가, TA, DQ, BOK, DART 일일 자동 수집 DAG | 기본 cron `0 10 * * *` |
 | `scripts/ingest_ohlcv.py` | KRX 등 원천 OHLCV 적재 | DAG `ingest_ohlcv_daily` |
 | `scripts/ingest_kis_adjusted_ohlcv.py` | KIS 공식 수정주가 OHLCV 적재 | DAG `ingest_kis_adjusted_ohlcv_daily` |
 | `scripts/compute_technical_indicators_pipeline.py` | 수정주가 기반 TA 지표 계산 | DAG `compute_ta_indicators_daily` |
@@ -128,7 +128,7 @@ DART 수집은 연도 단위로 나눠 재개했고, `feature.dart_financial_qua
 | 항목 | 값/동작 |
 |---|---|
 | DAG ID | `quant_agent_daily_data_engineering` |
-| 기본 스케줄 | `0 4 * * *` |
+| 기본 스케줄 | `0 10 * * *` (오전 10시 실행, 직전 영업일 기준 적재) |
 | 재시도 | `QUANT_AIRFLOW_RETRIES` 기본값 `3` |
 | retry delay | 5분 |
 | `.env` 매핑 | `QUANT_AIRFLOW_LOAD_DOTENV=true` 기본. `QUANT_AIRFLOW_DOTENV_PATH`로 경로 재정의 가능. |
